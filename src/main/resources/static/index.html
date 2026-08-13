@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+        }
+
+        h1 {
+            background-color: #4e54c8;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .form-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #4e54c8;
+        }
+
+        input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #4e54c8;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #3a3f99;
+        }
+
+        .error {
+            color: red;
+            font-size: 13px;
+        }
+
+        .success {
+            color: green;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background-color: #4e54c8;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            width: auto;
+            padding: 5px 10px;
+            font-size: 13px;
+            margin: 2px;
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .update-btn {
+            background-color: #f39c12;
+            width: auto;
+            padding: 5px 10px;
+            font-size: 13px;
+            margin: 2px;
+        }
+
+        .update-btn:hover {
+            background-color: #d68910;
+        }
+
+        .view-btn {
+            background-color: #27ae60;
+            width: auto;
+            padding: 5px 10px;
+            font-size: 13px;
+            margin: 2px;
+        }
+
+        .view-btn:hover {
+            background-color: #1e8449;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 400px;
+        }
+
+        .modal-box h2 {
+            margin-bottom: 15px;
+        }
+
+        .close-btn {
+            background-color: #95a5a6;
+            margin-top: 10px;
+        }
+
+        .close-btn:hover {
+            background-color: #7f8c8d;
+        }
+
+        .view-box {
+            background: #f0f2f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+
+        .view-box p {
+            margin: 5px 0;
+            font-size: 15px;
+        }
+
+        .view-box span {
+            font-weight: bold;
+            color: #4e54c8;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Student Management System</h1>
+
+<div class="container">
+
+    <!-- Add Student Form -->
+    <div class="form-box">
+        <h2>Add Student</h2>
+       <input type="text" id="name" placeholder="Enter Name" />
+<div class="error" id="nameError"></div>
+
+<input type="number" id="age" placeholder="Enter Age" />
+<div class="error" id="ageError"></div>
+
+<input type="email" id="email" placeholder="Enter Email" />
+<div class="error" id="emailError"></div>
+
+<input type="text" id="phone" placeholder="Enter Phone Number" />
+
+<input type="text" id="department" placeholder="Enter Department" />
+
+<textarea id="address" placeholder="Enter Address" rows="3"></textarea>
+<button onclick="addStudent()">Add Student</button>
+    <div class="success" id="successMsg"></div>
+</div>
+
+    <!-- Student List -->
+    <h2 style="margin-bottom:15px; color:#4e54c8;">Student List</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Department</th>
+                <th>Address</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+</div>
+
+<!-- View Modal -->
+<!-- View Modal -->
+<div class="modal" id="viewModal">
+    <div class="modal-box">
+        <h2>Student Details</h2>
+        <div class="view-box">
+            <p>ID: <span id="viewId"></span></p>
+            <p>Name: <span id="viewName"></span></p>
+            <p>Age: <span id="viewAge"></span></p>
+            <p>Email: <span id="viewEmail"></span></p>
+
+            <p>Phone: <span id="viewPhone"></span></p>
+            <p>Department: <span id="viewDepartment"></span></p>
+            <p>Address: <span id="viewAddress"></span></p>
+        </div>
+        <button class="close-btn" onclick="closeModal('viewModal')">Close</button>
+    </div>
+</div>
+
+<!-- Update Modal -->
+<div class="modal" id="updateModal">
+    <div class="modal-box">
+        <h2>Update Student</h2>
+        <input type="hidden" id="updateId" />
+        <input type="text" id="updateName" placeholder="Enter Name" />
+        <div class="error" id="updateNameError"></div>
+
+        <input type="number" id="updateAge" placeholder="Enter Age" />
+        <div class="error" id="updateAgeError"></div>
+
+        <input type="email" id="updateEmail" placeholder="Enter Email" />
+        <div class="error" id="updateEmailError"></div>
+
+        <button onclick="updateStudent()">Update Student</button>
+        <button class="close-btn" onclick="closeModal('updateModal')">Cancel</button>
+        <div class="success" id="updateSuccessMsg"></div>
+    </div>
+</div>
+
+<script>
+    window.onload = loadStudents;
+
+    // Load all students
+    function loadStudents() {
+        fetch('http://localhost:8080/students')
+            .then(res => res.json())
+            .then(data => {
+                const table = document.getElementById('studentTable');
+                table.innerHTML = '';
+                data.forEach(student => {
+                    table.innerHTML += `
+                    <tr>
+                        <td>${student.id}</td>
+                        <td>${student.name}</td>
+                        <td>${student.age}</td>
+                        <td>${student.email}</td>
+                        <td>${student.phone || ''}</td>
+                        <td>${student.department || ''}</td>
+                        <td>${student.address || ''}</td>
+                        <td>
+                            <button class="view-btn" onclick="viewStudent(${student.id})">View</button>
+                            <button class="update-btn" onclick="openUpdate(${student.id}, '${student.name}', ${student.age}, '${student.email}', '${student.phone || ''}', '${student.department || ''}', '${student.address || ''}')">Update</button>
+                            <button class="delete-btn" onclick="deleteStudent(${student.id})">Delete</button>
+                        </td>
+                    </tr>`;
+                });
+            });
+    }
+
+    // Add student
+    function addStudent() {
+        clearErrors();
+        const student = {
+            name: document.getElementById('name').value,
+            age: parseInt(document.getElementById('age').value),
+            email: document.getElementById('email').value,
+            phone: document.getElementById('phone').value,
+            department: document.getElementById('department').value,
+            address: document.getElementById('address').value
+        };
+
+        fetch('http://localhost:8080/students/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(student)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.id) {
+                document.getElementById('successMsg').innerText = 'Student added successfully!';
+                document.getElementById('name').value = '';
+                document.getElementById('age').value = '';
+                document.getElementById('email').value = '';
+                document.getElementById('phone').value = '';
+                document.getElementById('department').value = '';
+                document.getElementById('address').value = '';
+
+    loadStudents();
+
+            } else {
+                if (data.name) document.getElementById('nameError').innerText = data.name;
+                if (data.age) document.getElementById('ageError').innerText = data.age;
+                if (data.email) document.getElementById('emailError').innerText = data.email;
+            }
+        });
+    }
+
+    // View student
+    function viewStudent(id) {
+    fetch(`http://localhost:8080/students/${id}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('viewId').innerText = data.id;
+            document.getElementById('viewName').innerText = data.name;
+            document.getElementById('viewAge').innerText = data.age;
+            document.getElementById('viewEmail').innerText = data.email;
+
+            // Add these lines here
+            document.getElementById('viewPhone').innerText = data.phone;
+            document.getElementById('viewDepartment').innerText = data.department;
+            document.getElementById('viewAddress').innerText = data.address;
+
+            document.getElementById('viewModal').style.display = 'flex';
+        });
+}
+
+    // Open update modal
+    function openUpdate(id, name, age, email) {
+        document.getElementById('updateId').value = id;
+        document.getElementById('updateName').value = name;
+        document.getElementById('updateAge').value = age;
+        document.getElementById('updateEmail').value = email;
+        document.getElementById('updateModal').style.display = 'flex';
+    }
+
+    // Update student
+    function updateStudent() {
+        const id = document.getElementById('updateId').value;
+        const student = {
+            name: document.getElementById('updateName').value,
+            age: parseInt(document.getElementById('updateAge').value),
+            email: document.getElementById('updateEmail').value
+        };
+
+        fetch(`http://localhost:8080/students/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(student)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.id) {
+                document.getElementById('updateSuccessMsg').innerText = 'Student updated successfully!';
+                loadStudents();
+                setTimeout(() => closeModal('updateModal'), 1000);
+            } else {
+                if (data.name) document.getElementById('updateNameError').innerText = data.name;
+                if (data.age) document.getElementById('updateAgeError').innerText = data.age;
+                if (data.email) document.getElementById('updateEmailError').innerText = data.email;
+            }
+        });
+    }
+
+    // Delete student
+    function deleteStudent(id) {
+        if (confirm('Are you sure you want to delete this student?')) {
+            fetch(`http://localhost:8080/students/${id}`, {
+                method: 'DELETE'
+            })
+            .then(() => loadStudents());
+        }
+    }
+
+    // Close modal
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    // Clear errors
+    function clearErrors() {
+        document.getElementById('nameError').innerText = '';
+        document.getElementById('ageError').innerText = '';
+        document.getElementById('emailError').innerText = '';
+        document.getElementById('successMsg').innerText = '';
+    }
+</script>
+
+</body>
+</html>
